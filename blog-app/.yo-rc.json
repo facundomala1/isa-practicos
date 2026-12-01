@@ -1,0 +1,20 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "blog",
+    "clientFramework": "angular",
+    "creationTimestamp": 1702109784193,
+    "defaultCommand": "app",
+    "entities": ["Blog", "Post", "Tag"],
+    "jhipsterVersion": "9.2.0",
+    "jwtSecretKey": "NmViZjZlMjcxMmUzNDE5NzA4YzY0NTdlYTNmMDRlMzMwZTY1NGI2Yzk2MzEzNmNhNTk3ZTExY2NlNmU1ZDcxY2NiZTg2YWI4MmQ5ZTIzZjE2ZjJkYzVlNGQwNmQyYzgzMWY1M2I1ZTIxNzNmNjZhNDgyNzJlMTE1OTZiYmY4ZTM=",
+    "languages": ["en"],
+    "lastLiquibaseTimestamp": 1702109964000,
+    "monorepository": true,
+    "nativeLanguage": "en",
+    "packageName": "ar.edu.um.isa.blog",
+    "prodDatabaseType": "mariadb",
+    "skipCommitHook": true
+  }
+}
