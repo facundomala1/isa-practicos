@@ -1,0 +1,58 @@
+name: CI Seguridad y Tests
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tp-ci-pipeline
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Tests unitarios
+        run: npm test
+
+      - name: Auditoría de dependencias (SCA)
+        run: npm audit --audit-level=critical
+
+      - name: Análisis estático de código (SAST - Semgrep)
+        run: |
+          pip install semgrep
+          semgrep scan --config p/javascript --error
+
+      - name: Escaneo de secretos (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build de imagen Docker
+        run: docker build -t tienda-ci:test .
+
+      - name: Análisis de Dockerfile (Trivy)
+        run: docker run --rm -v "$PWD":/src aquasec/trivy:latest config --exit-code 1 --severity CRITICAL /src
+
+      - name: Test dinámico en contenedor (DAST)
+        run: |
+          docker run -d --name tienda-dast -p 3000:3000 tienda-ci:test
+          sleep 3
+          curl -f "http://localhost:3000/total?p=100&c=2"
+          docker rm -f tienda-dast
